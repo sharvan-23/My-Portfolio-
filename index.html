@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sharvan Kumar Sharma — Web Developer</title>
+<meta name="description" content="Portfolio of Sharvan Kumar Sharma, B.Tech CSE Student & Web Developer at SRGC Muzaffarnagar (AKTU)." />
+
+<!-- Tailwind (CDN, utility layer) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Fonts: Space Grotesk = display / Inter = body / JetBrains Mono = code-utility accents -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          void: '#0D0D15',
+          voidsoft: '#13131f',
+          cyan: { DEFAULT: '#00f2fe' },
+          violet: { DEFAULT: '#4facfe' },
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          body: ['"Inter"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root {
+    --c-void: #0D0D15;
+    --c-void-soft: #13131f;
+    --c-cyan: #00f2fe;
+    --c-violet: #4facfe;
+    --c-text: #e6e8f0;
+    --c-text-dim: #8b8fa3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--c-void);
+    color: var(--c-text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--c-cyan);
+    color: var(--c-void);
+  }
+
+  /* Slim neon scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--c-void); }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--c-cyan), var(--c-violet));
+    border-radius: 4px;
+  }
+
+  /* Fullscreen fixed canvas behind everything */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    display: block;
+  }
+
+  /* Content sits above the canvas */
+  .layer-content {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ---- Signature glow utilities ---- */
+
+  .text-glow {
+    text-shadow:
+      0 0 8px rgba(0, 242, 254, 0.6),
+      0 0 24px rgba(79, 172, 254, 0.35);
+  }
+
+  .text-gradient {
+    background: linear-gradient(90deg, var(--c-cyan), var(--c-violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .border-glow {
+    border: 1px solid rgba(0, 242, 254, 0.35);
+    box-shadow:
+      0 0 12px rgba(0, 242, 254, 0.15),
+      inset 0 0 12px rgba(79, 172, 254, 0.06);
+  }
+
+  .glass-panel {
+    background: rgba(19, 19, 31, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-glow {
+    position: relative;
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.02em;
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 0 0 rgba(0, 242, 254, 0);
+  }
+  .btn-glow:hover {
+    box-shadow: 0 0 20px rgba(0, 242, 254, 0.45), 0 0 40px rgba(79, 172, 254, 0.2);
+    transform: translateY(-1px);
+  }
+  .btn-glow:focus-visible {
+    outline: 2px solid var(--c-cyan);
+    outline-offset: 3px;
+  }
+
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--c-cyan);
+    outline-offset: 3px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--c-text-dim);
+  }
+
+  .section-heading {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+  }
+
+  /* Faint scanline texture overlay for cyberpunk atmosphere */
+  .scanlines::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: overlay;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+
+<body class="font-body scanlines">
+
+  <!-- ============ THREE.JS CANVAS (fixed, full viewport, sits behind content) ============ -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============ SITE CONTENT ============ -->
+  <div class="layer-content">
+
+    <!-- NAV -->
+    <header class="fixed top-0 left-0 w-full z-50">
+      <nav class="flex items-center justify-between px-6 md:px-12 py-5 glass-panel border-b border-white/5" aria-label="Primary">
+        <a href="#hero" class="font-display font-bold text-lg tracking-wide text-glow">
+          SKS<span class="text-gradient">.</span>
+        </a>
+        <ul class="hidden md:flex items-center gap-8 font-display text-sm text-text-dim">
+          <li><a href="#about" class="hover:text-cyan transition-colors">About</a></li>
+          <li><a href="#education" class="hover:text-cyan transition-colors">Education</a></li>
+          <li><a href="#projects" class="hover:text-cyan transition-colors">Projects</a></li>
+          <li><a href="#skills" class="hover:text-cyan transition-colors">Skills</a></li>
+          <li><a href="#contact" class="hover:text-cyan transition-colors">Contact</a></li>
+        </ul>
+        <a href="#contact" class="btn-glow border-glow rounded-full px-4 py-2 text-xs font-display hidden md:inline-block">
+          Let's Talk
+        </a>
+        <!-- Mobile menu button placeholder, wired up in UI script -->
+        <button id="mobile-menu-btn" class="md:hidden text-cyan" aria-label="Open menu" aria-expanded="false">
+          ☰
+        </button>
+      </nav>
+    </header>
+
+    <main>
+
+      <!-- HERO -->
+      <section id="hero" class="relative min-h-screen flex items-center px-6 md:px-12">
+        <!-- HERO UI CONTENT PLACEHOLDER -->
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="relative min-h-screen flex items-center px-6 md:px-12 py-24">
+        <!-- ABOUT UI CONTENT PLACEHOLDER -->
+      </section>
+
+      <!-- EDUCATION -->
+      <section id="education" class="relative min-h-[70vh] flex items-center px-6 md:px-12 py-24">
+        <!-- EDUCATION UI CONTENT PLACEHOLDER (SRGC Muzaffarnagar, AKTU, SGPA 7.05) -->
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="relative min-h-screen flex items-center px-6 md:px-12 py-24">
+        <!-- PROJECTS UI CONTENT PLACEHOLDER (Portfolio Website, Calculator App, Programming Logic) -->
+      </section>
+
+      <!-- SKILLS -->
+      <section id="skills" class="relative min-h-[70vh] flex items-center px-6 md:px-12 py-24">
+        <!-- SKILLS UI CONTENT PLACEHOLDER -->
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="relative min-h-[70vh] flex items-center px-6 md:px-12 py-24">
+        <!-- CONTACT UI CONTENT PLACEHOLDER -->
+      </section>
+
+    </main>
+
+    <footer class="relative px-6 md:px-12 py-8 text-center text-xs text-text-dim font-mono border-t border-white/5">
+      <!-- FOOTER CONTENT PLACEHOLDER -->
+    </footer>
+
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
+
+  <!-- Three.js core (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- 3D SCENE MODULE -->
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof THREE === 'undefined') {
+        console.error('Three.js failed to load — background scene skipped.');
+        return;
+      }
+
+      /* ---------------------------------------------------------------
+         CONFIG
+      --------------------------------------------------------------- */
+      var CANVAS = document.getElementById('bg-canvas');
+      var COLOR_CYAN = new THREE.Color(0x00f2fe);
+      var COLOR_VIOLET = new THREE.Color(0x4facfe);
+      var PARTICLE_COUNT = 2200;
+      var FIELD_RADIUS = 55;
+
+      var reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------------------------------------------------------------
+         CORE: scene / camera / renderer
+      --------------------------------------------------------------- */
+      var scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0d0d15, 0.014);
+
+      var camera = new THREE.PerspectiveCamera(
+        60,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+      );
+      camera.position.set(0, 0, 14);
+
+      var baseCameraPos = camera.position.clone();
+
+      var renderer = new THREE.WebGLRenderer({
+        canvas: CANVAS,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      /* ---------------------------------------------------------------
+         LIGHTS — subtle rim/point lights to sell the neon emissive look
+         on any lit surfaces we add later; wireframes don't need them
+         but they help ambient atmosphere via the fog + any future glass.
+      --------------------------------------------------------------- */
+      var ambient = new THREE.AmbientLight(0x1a1a2e, 1.2);
+      scene.add(ambient);
+
+      var cyanLight = new THREE.PointLight(0x00f2fe, 2.2, 40, 2);
+      cyanLight.position.set(-8, 4, 6);
+      scene.add(cyanLight);
+
+      var violetLight = new THREE.PointLight(0x4facfe, 2.2, 40, 2);
+      violetLight.position.set(8, -4, 6);
+      scene.add(violetLight);
+
+      /* ---------------------------------------------------------------
+         STARFIELD / PARTICLE FIELD
+      --------------------------------------------------------------- */
+      var starGeometry = new THREE.BufferGeometry();
+      var positions = new Float32Array(PARTICLE_COUNT * 3);
+      var colors = new Float32Array(PARTICLE_COUNT * 3);
+      var sizes = new Float32Array(PARTICLE_COUNT);
+      var driftSeeds = new Float32Array(PARTICLE_COUNT); // per-particle phase offset
+
+      var tmpColor = new THREE.Color();
+
+      for (var i = 0; i < PARTICLE_COUNT; i++) {
+        // Distribute inside a sphere, biased outward for a deeper starfield feel
+        var radius = FIELD_RADIUS * Math.cbrt(Math.random());
+        var theta = Math.random() * Math.PI * 2;
+        var phi = Math.acos((Math.random() * 2) - 1);
+
+        var x = radius * Math.sin(phi) * Math.cos(theta);
+        var y = radius * Math.sin(phi) * Math.sin(theta);
+        var z = radius * Math.cos(phi);
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+
+        // Interpolate each particle's color between cyan and violet
+        tmpColor.copy(COLOR_CYAN).lerp(COLOR_VIOLET, Math.random());
+        colors[i * 3] = tmpColor.r;
+        colors[i * 3 + 1] = tmpColor.g;
+        colors[i * 3 + 2] = tmpColor.b;
+
+        sizes[i] = Math.random() * 1.6 + 0.4;
+        driftSeeds[i] = Math.random() * Math.PI * 2;
+      }
+
+      starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      starGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+      var starMaterial = new THREE.PointsMaterial({
+        size: 0.14,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true
+      });
+
+      var starField = new THREE.Points(starGeometry, starMaterial);
+      scene.add(starField);
+
+      // Second, closer/faster layer for parallax depth
+      var starGeometry2 = new THREE.BufferGeometry();
+      var positions2 = new Float32Array(700 * 3);
+      var colors2 = new Float32Array(700 * 3);
+      for (var j = 0; j < 700; j++) {
+        var r2 = (FIELD_RADIUS * 0.6) * Math.cbrt(Math.random());
+        var t2 = Math.random() * Math.PI * 2;
+        var p2 = Math.acos((Math.random() * 2) - 1);
+        positions2[j * 3] = r2 * Math.sin(p2) * Math.cos(t2);
+        positions2[j * 3 + 1] = r2 * Math.sin(p2) * Math.sin(t2);
+        positions2[j * 3 + 2] = r2 * Math.cos(p2);
+
+        tmpColor.copy(COLOR_VIOLET).lerp(COLOR_CYAN, Math.random());
+        colors2[j * 3] = tmpColor.r;
+        colors2[j * 3 + 1] = tmpColor.g;
+        colors2[j * 3 + 2] = tmpColor.b;
+      }
+      starGeometry2.setAttribute('position', new THREE.BufferAttribute(positions2, 3));
+      starGeometry2.setAttribute('color', new THREE.BufferAttribute(colors2, 3));
+      var starMaterial2 = new THREE.PointsMaterial({
+        size: 0.22,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true
+      });
+      var starField2 = new THREE.Points(starGeometry2, starMaterial2);
+      scene.add(starField2);
+
+      /* ---------------------------------------------------------------
+         CENTRAL FLOATING WIREFRAME CLUSTER
+         A torus knot "core" (cyan) + a slightly larger, slower
+         counter-rotating icosahedron shell (violet) around it —
+         reads like an abstract terminal / data-core artifact.
+      --------------------------------------------------------------- */
+      var coreGroup = new THREE.Group();
+      coreGroup.position.set(0, 0, 0);
+
+      var knotGeometry = new THREE.TorusKnotGeometry(2.6, 0.55, 220, 20, 2, 3);
+      var knotMaterial = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.85
+      });
+      var knotMesh = new THREE.Mesh(knotGeometry, knotMaterial);
+      coreGroup.add(knotMesh);
+
+      var shellGeometry = new THREE.IcosahedronGeometry(4.6, 1);
+      var shellMaterial = new THREE.MeshBasicMaterial({
+        color: 0x4facfe,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+      });
+      var shellMesh = new THREE.Mesh(shellGeometry, shellMaterial);
+      coreGroup.add(shellMesh);
+
+      // Inner sharp core for extra density/glow read
+      var innerGeometry = new THREE.OctahedronGeometry(1.1, 0);
+      var innerMaterial = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.5
+      });
+      var innerMesh = new THREE.Mesh(innerGeometry, innerMaterial);
+      coreGroup.add(innerMesh);
+
+      scene.add(coreGroup);
+
+      /* ---------------------------------------------------------------
+         RESIZE HANDLING
+      --------------------------------------------------------------- */
+      function onResize() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      }
+      window.addEventListener('resize', onResize, { passive: true });
+
+      /* ---------------------------------------------------------------
+         SCROLL-REACTIVE CAMERA
+         Scroll progress subtly tilts and pans the camera, smoothed
+         with a lerp each frame so it never feels jumpy.
+      --------------------------------------------------------------- */
+      var scrollProgress = 0; // raw target, 0..1
+      var smoothedScroll = 0; // eased value actually applied
+
+      function getScrollProgress() {
+        var doc = document.documentElement;
+        var scrollTop = window.scrollY || doc.scrollTop || 0;
+        var scrollHeight = (doc.scrollHeight - doc.clientHeight) || 1;
+        return Math.min(Math.max(scrollTop / scrollHeight, 0), 1);
+      }
+
+      function onScroll() {
+        scrollProgress = getScrollProgress();
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      /* ---------------------------------------------------------------
+         RENDER LOOP
+      --------------------------------------------------------------- */
+      var clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        var elapsed = clock.getElapsedTime();
+        var delta = clock.getDelta();
+
+        if (!reduceMotion) {
+          // Core cluster rotation
+          knotMesh.rotation.x = elapsed * 0.18;
+          knotMesh.rotation.y = elapsed * 0.26;
+
+          shellMesh.rotation.x = -elapsed * 0.08;
+          shellMesh.rotation.y = -elapsed * 0.11;
+
+          innerMesh.rotation.x = elapsed * 0.4;
+          innerMesh.rotation.y = -elapsed * 0.3;
+
+          // Gentle bob for the whole cluster
+          coreGroup.position.y = Math.sin(elapsed * 0.4) * 0.3;
+
+          // Slow ambient drift/rotation of the star layers
+          starField.rotation.y = elapsed * 0.015;
+          starField.rotation.x = elapsed * 0.008;
+
+          starField2.rotation.y = -elapsed * 0.025;
+          starField2.rotation.x = elapsed * 0.012;
+
+          // Subtle pulsing lights for a "living" data-core feel
+          cyanLight.intensity = 2.0 + Math.sin(elapsed * 1.6) * 0.4;
+          violetLight.intensity = 2.0 + Math.cos(elapsed * 1.4) * 0.4;
+        }
+
+        // Smooth (lerp) the scroll-driven camera movement every frame
+        smoothedScroll += (scrollProgress - smoothedScroll) * Math.min(delta * 4, 1);
+
+        camera.position.x = baseCameraPos.x + smoothedScroll * 2.5;
+        camera.position.y = baseCameraPos.y - smoothedScroll * 3.5;
+        camera.position.z = baseCameraPos.z - smoothedScroll * 4;
+
+        camera.rotation.z = smoothedScroll * 0.12;
+        camera.lookAt(0, -smoothedScroll * 2, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      onResize();
+      animate();
+
+      /* ---------------------------------------------------------------
+         Expose minimal handles in case the UI module wants to react
+         to the 3D layer (e.g. pause on tab blur, react to interactions).
+      --------------------------------------------------------------- */
+      window.__scene3D = {
+        scene: scene,
+        camera: camera,
+        renderer: renderer,
+        coreGroup: coreGroup
+      };
+
+      // Pause rendering when the tab is hidden to save GPU/battery
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          clock.stop();
+        } else {
+          clock.start();
+        }
+      });
+
+    })();
+  </script>
+
+  <!-- UI / INTERACTION MODULE -->
+  <script>
+    (function () {
+      'use strict';
+
+      document.addEventListener('DOMContentLoaded', function () {
+
+        var prefersReducedMotion = window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* ================================================================
+           0. DYNAMIC STYLES — small, self-contained keyframes/utilities
+              needed for the typing cursor, glitch flicker, and reveal
+              transitions. Injected here so this script stays drop-in.
+        ================================================================ */
+        var dynamicStyles = document.createElement('style');
+        dynamicStyles.id = 'ui-dynamic-styles';
+        dynamicStyles.textContent =
+          '@keyframes blink-cursor {' +
+          '  0%, 100% { opacity: 1; }' +
+          '  50% { opacity: 0; }' +
+          '}' +
+          '.typing-cursor {' +
+          '  display: inline-block;' +
+          '  width: 2px;' +
+          '  margin-left: 2px;' +
+          '  background: var(--c-cyan);' +
+          '  animation: blink-cursor 0.9s step-end infinite;' +
+          '}' +
+          '@keyframes glitch-flicker {' +
+          '  0% { transform: translate(0, 0); opacity: 1; }' +
+          '  20% { transform: translate(-2px, 1px); opacity: 0.7; text-shadow: 2px 0 var(--c-violet); }' +
+          '  40% { transform: translate(2px, -1px); opacity: 0.9; text-shadow: -2px 0 var(--c-cyan); }' +
+          '  60% { transform: translate(-1px, 0); opacity: 0.8; }' +
+          '  100% { transform: translate(0, 0); opacity: 1; text-shadow: none; }' +
+          '}' +
+          '.glitch-active { animation: glitch-flicker 0.25s linear; }' +
+          '.reveal-up {' +
+          '  opacity: 0;' +
+          '  transform: translateY(28px);' +
+          '  transition: opacity 0.7s ease, transform 0.7s ease;' +
+          '}' +
+          '.reveal-up.is-visible {' +
+          '  opacity: 1;' +
+          '  transform: translateY(0);' +
+          '}' +
+          '.nav-link-active {' +
+          '  color: var(--c-cyan) !important;' +
+          '  text-shadow: 0 0 10px rgba(0, 242, 254, 0.7);' +
+          '}' +
+          '.hover-lift { transition: transform 0.35s ease, box-shadow 0.35s ease; }' +
+          '.hover-lift:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0, 242, 254, 0.12); }' +
+          '.chip {' +
+          '  font-family: "JetBrains Mono", monospace;' +
+          '  font-size: 0.7rem;' +
+          '  letter-spacing: 0.04em;' +
+          '}';
+        document.head.appendChild(dynamicStyles);
+
+        if (prefersReducedMotion) {
+          dynamicStyles.textContent += '.reveal-up { opacity: 1; transform: none; transition: none; }';
+        }
+
+        /* ================================================================
+           1. CONTENT DATA — single source of truth for injected copy
+        ================================================================ */
+        var SOCIALS = {
+          github: 'https://github.com/sharvan99jerry',
+          linkedin: 'https://www.linkedin.com/in/sharvan-kumar-sharma-545474378'
+        };
+
+        var CONTACT = {
+          phone: '7983450585',
+          phoneHref: 'tel:+917983450585',
+          email: 'sharvankumarsharma678@gmail.com',
+          location: 'Muzaffarnagar, Uttar Pradesh, India'
+        };
+
+        var ROLES = ['B.Tech CSE Student', 'Frontend Explorer', 'C++ Programmer'];
+
+        var EDUCATION = [
+          {
+            title: 'B.Tech — Computer Science & Engineering',
+            org: 'Shri Ram Group of Colleges (SRGC), Muzaffarnagar · AKTU University',
+            period: '2025 – 2029',
+            score: 'SGPA 7.05',
+            status: 'In Progress'
+          },
+          {
+            title: 'Class XII — Senior Secondary',
+            org: 'Higher Secondary Education',
+            period: 'Completed',
+            score: '65%',
+            status: 'Completed'
+          },
+          {
+            title: 'Class X — Secondary',
+            org: 'Secondary Education',
+            period: 'Completed',
+            score: '72%',
+            status: 'Completed'
+          }
+        ];
+
+        var PROJECTS = [
+          {
+            title: 'Portfolio Website',
+            stack: ['HTML', 'CSS'],
+            desc: 'A responsive personal portfolio built from scratch with semantic HTML and hand-written CSS — no framework scaffolding, just structure and styling fundamentals done properly.'
+          },
+          {
+            title: 'Calculator Application',
+            stack: ['C', 'C++'],
+            desc: 'A console-based calculator handling arithmetic and expression evaluation, built to strengthen control flow, functions, and input handling in C/C++.'
+          },
+          {
+            title: 'Programming Logic Implementations',
+            stack: ['C', 'C++'],
+            desc: 'A collection of core logic-building exercises — searching, sorting, pattern printing, and recursion — written to sharpen problem-solving fundamentals.'
+          }
+        ];
+
+        var SKILLS = [
+          { category: 'Programming', items: ['C', 'C++'] },
+          { category: 'Web', items: ['HTML', 'CSS'] },
+          { category: 'Tools', items: ['GitHub', 'MS Office'] },
+          { category: 'Soft Skills', items: ['Problem Solving', 'Communication', 'Teamwork', 'Time Management'] }
+        ];
+
+        /* ================================================================
+           2. HERO SECTION
+        ================================================================ */
+        var heroSection = document.getElementById('hero');
+        if (heroSection) {
+          heroSection.innerHTML =
+            '<div class="relative z-10 max-w-3xl mx-auto md:mx-0">' +
+              '<p class="eyebrow reveal-up mb-5">// Welcome to my terminal</p>' +
+              '<h1 class="section-heading text-5xl sm:text-6xl md:text-7xl font-bold leading-[1.05] text-glow reveal-up" style="transition-delay:0.05s">' +
+                'Sharvan Kumar<br/><span class="text-gradient">Sharma</span>' +
+              '</h1>' +
+              '<div class="mt-6 h-8 flex items-center reveal-up" style="transition-delay:0.15s">' +
+                '<span class="font-mono text-base sm:text-lg text-[var(--c-cyan)]" id="typing-text"></span>' +
+                '<span class="typing-cursor h-6" aria-hidden="true"></span>' +
+              '</div>' +
+              '<p class="mt-6 max-w-xl text-[var(--c-text-dim)] text-base sm:text-lg leading-relaxed reveal-up" style="transition-delay:0.25s">' +
+                'Building things at the intersection of logic and design — one component, one algorithm at a time.' +
+              '</p>' +
+              '<div class="mt-9 flex flex-wrap items-center gap-4 reveal-up" style="transition-delay:0.35s">' +
+                '<a href="#projects" class="btn-glow border-glow rounded-full px-6 py-3 text-sm font-display">View Projects</a>' +
+                '<a href="#contact" class="btn-glow rounded-full px-6 py-3 text-sm font-display border border-white/10 hover:border-[var(--c-violet)] transition-colors">Get In Touch</a>' +
+              '</div>' +
+              '<div class="mt-9 flex items-center gap-4 reveal-up" style="transition-delay:0.45s">' +
+                '<a href="' + SOCIALS.github + '" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" ' +
+                  'class="w-11 h-11 flex items-center justify-center rounded-full glass-panel border-glow font-mono text-xs hover:text-[var(--c-cyan)] hover-lift">GH</a>' +
+                '<a href="' + SOCIALS.linkedin + '" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" ' +
+                  'class="w-11 h-11 flex items-center justify-center rounded-full glass-panel border-glow font-mono text-xs hover:text-[var(--c-cyan)] hover-lift">in</a>' +
+              '</div>' +
+            '</div>' +
+            '<div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-[var(--c-text-dim)] reveal-up" style="transition-delay:0.6s" aria-hidden="true">' +
+              '<span class="eyebrow">Scroll</span>' +
+              '<span class="block w-px h-8 bg-gradient-to-b from-[var(--c-cyan)] to-transparent"></span>' +
+            '</div>';
+
+          initTypingEffect(document.getElementById('typing-text'), ROLES);
+        }
+
+        /* ================================================================
+           3. ABOUT SECTION
+        ================================================================ */
+        var aboutSection = document.getElementById('about');
+        if (aboutSection) {
+          aboutSection.innerHTML =
+            '<div class="max-w-4xl mx-auto w-full grid md:grid-cols-5 gap-12 items-start">' +
+              '<div class="md:col-span-3">' +
+                '<p class="eyebrow reveal-up mb-4">// About</p>' +
+                '<h2 class="section-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-6 reveal-up" style="transition-delay:0.05s">' +
+                  'Engineering ideas into <span class="text-gradient">interfaces</span>.' +
+                '</h2>' +
+                '<p class="text-[var(--c-text-dim)] text-base sm:text-lg leading-relaxed reveal-up" style="transition-delay:0.15s">' +
+                  'I\'m a B.Tech Computer Science student at Shri Ram Group of Colleges, AKTU, drawn to the ' +
+                  'space where clean code meets thoughtful interfaces. Whether it\'s structuring a full-stack ' +
+                  'application, reasoning through C/C++ logic, or shaping a UI down to the pixel, I care about ' +
+                  'building software that is both correct and considered.' +
+                '</p>' +
+                '<p class="mt-4 text-[var(--c-text-dim)] text-base sm:text-lg leading-relaxed reveal-up" style="transition-delay:0.25s">' +
+                  'I\'m still early in my journey — and I treat every project as a chance to get sharper at ' +
+                  'web architecture, systems thinking, and the everyday craft of programming.' +
+                '</p>' +
+              '</div>' +
+              '<div class="md:col-span-2 grid grid-cols-2 gap-4">' +
+                buildStatChip('2025', 'AKTU journey began', '0.1s') +
+                buildStatChip('7.05', 'Current SGPA', '0.2s') +
+                buildStatChip('3+', 'Projects built', '0.3s') +
+                buildStatChip('C / C++', 'First languages', '0.4s') +
+              '</div>' +
+            '</div>';
+        }
+
+        function buildStatChip(big, label, delay) {
+          return (
+            '<div class="glass-panel border-glow rounded-xl p-5 reveal-up hover-lift" style="transition-delay:' + delay + '">' +
+              '<p class="font-display text-2xl sm:text-3xl font-bold text-glow">' + big + '</p>' +
+              '<p class="chip text-[var(--c-text-dim)] mt-1">' + label + '</p>' +
+            '</div>'
+          );
+        }
+
+        /* ================================================================
+           4. EDUCATION SECTION
+        ================================================================ */
+        var educationSection = document.getElementById('education');
+        if (educationSection) {
+          var timelineHtml = EDUCATION.map(function (item, index) {
+            var delay = (index * 0.1 + 0.1).toFixed(2) + 's';
+            return (
+              '<div class="relative pl-10 pb-12 last:pb-0 reveal-up" style="transition-delay:' + delay + '">' +
+                '<span class="absolute left-0 top-1 w-4 h-4 rounded-full bg-[var(--c-void)] border-2 border-[var(--c-cyan)] shadow-[0_0_12px_rgba(0,242,254,0.6)]"></span>' +
+                '<div class="glass-panel border-glow rounded-xl p-6 hover-lift">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+                    '<h3 class="section-heading text-lg sm:text-xl font-semibold">' + item.title + '</h3>' +
+                    '<span class="chip px-3 py-1 rounded-full border border-[var(--c-violet)]/40 text-[var(--c-violet)]">' + item.score + '</span>' +
+                  '</div>' +
+                  '<p class="text-sm text-[var(--c-text-dim)]">' + item.org + '</p>' +
+                  '<p class="chip text-[var(--c-text-dim)] mt-2">' + item.period + ' &middot; ' + item.status + '</p>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          educationSection.innerHTML =
+            '<div class="max-w-3xl mx-auto w-full">' +
+              '<p class="eyebrow reveal-up mb-4">// Education</p>' +
+              '<h2 class="section-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-12 reveal-up" style="transition-delay:0.05s">' +
+                'Academic <span class="text-gradient">Timeline</span>' +
+              '</h2>' +
+              '<div class="relative border-l border-white/10">' +
+                timelineHtml +
+              '</div>' +
+            '</div>';
+        }
+
+        /* ================================================================
+           5. PROJECTS SECTION
+        ================================================================ */
+        var projectsSection = document.getElementById('projects');
+        if (projectsSection) {
+          var projectsHtml = PROJECTS.map(function (project, index) {
+            var delay = (index * 0.1 + 0.1).toFixed(2) + 's';
+            var stackHtml = project.stack.map(function (tech) {
+              return '<span class="chip px-2.5 py-1 rounded-full border border-[var(--c-cyan)]/30 text-[var(--c-cyan)]">' + tech + '</span>';
+            }).join('');
+
+            return (
+              '<article class="glass-panel border-glow rounded-2xl p-7 flex flex-col reveal-up hover-lift" style="transition-delay:' + delay + '">' +
+                '<p class="chip text-[var(--c-text-dim)] mb-3">0' + (index + 1) + '</p>' +
+                '<h3 class="section-heading text-xl font-semibold mb-3">' + project.title + '</h3>' +
+                '<p class="text-sm text-[var(--c-text-dim)] leading-relaxed flex-grow">' + project.desc + '</p>' +
+                '<div class="flex flex-wrap gap-2 mt-5 mb-5">' + stackHtml + '</div>' +
+                '<a href="' + SOCIALS.github + '" target="_blank" rel="noopener noreferrer" ' +
+                  'class="inline-flex items-center gap-2 text-sm font-display text-[var(--c-cyan)] hover:text-glow w-fit">' +
+                  'View on GitHub <span aria-hidden="true">&rarr;</span>' +
+                '</a>' +
+              '</article>'
+            );
+          }).join('');
+
+          projectsSection.innerHTML =
+            '<div class="max-w-6xl mx-auto w-full">' +
+              '<p class="eyebrow reveal-up mb-4">// Projects</p>' +
+              '<h2 class="section-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-12 reveal-up" style="transition-delay:0.05s">' +
+                'Selected <span class="text-gradient">Work</span>' +
+              '</h2>' +
+              '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">' + projectsHtml + '</div>' +
+            '</div>';
+        }
+
+        /* ================================================================
+           6. SKILLS SECTION
+        ================================================================ */
+        var skillsSection = document.getElementById('skills');
+        if (skillsSection) {
+          var skillsHtml = SKILLS.map(function (group, index) {
+            var delay = (index * 0.1 + 0.1).toFixed(2) + 's';
+            var itemsHtml = group.items.map(function (skill) {
+              return '<span class="chip px-3 py-1.5 rounded-full glass-panel border-glow">' + skill + '</span>';
+            }).join('');
+
+            return (
+              '<div class="glass-panel border-glow rounded-2xl p-6 reveal-up hover-lift" style="transition-delay:' + delay + '">' +
+                '<h3 class="section-heading text-sm uppercase tracking-wider text-[var(--c-violet)] mb-4">' + group.category + '</h3>' +
+                '<div class="flex flex-wrap gap-2">' + itemsHtml + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          skillsSection.innerHTML =
+            '<div class="max-w-5xl mx-auto w-full">' +
+              '<p class="eyebrow reveal-up mb-4">// Skills</p>' +
+              '<h2 class="section-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-12 reveal-up" style="transition-delay:0.05s">' +
+                'My <span class="text-gradient">Toolkit</span>' +
+              '</h2>' +
+              '<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">' + skillsHtml + '</div>' +
+            '</div>';
+        }
+
+        /* ================================================================
+           7. CONTACT SECTION
+        ================================================================ */
+        var contactSection = document.getElementById('contact');
+        if (contactSection) {
+          contactSection.innerHTML =
+            '<div class="max-w-5xl mx-auto w-full grid md:grid-cols-2 gap-12">' +
+              '<div>' +
+                '<p class="eyebrow reveal-up mb-4">// Contact</p>' +
+                '<h2 class="section-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-6 reveal-up" style="transition-delay:0.05s">' +
+                  'Let\'s build <span class="text-gradient">something</span>.' +
+                '</h2>' +
+                '<p class="text-[var(--c-text-dim)] leading-relaxed mb-8 reveal-up" style="transition-delay:0.15s">' +
+                  'Have a project, an opportunity, or just want to say hi? My inbox — and terminal — are always open.' +
+                '</p>' +
+                '<div class="space-y-4 reveal-up" style="transition-delay:0.25s">' +
+                  '<a href="' + CONTACT.phoneHref + '" class="flex items-center gap-3 text-sm hover:text-[var(--c-cyan)] transition-colors">' +
+                    '<span class="w-10 h-10 flex items-center justify-center rounded-full glass-panel border-glow font-mono text-xs" aria-hidden="true">TEL</span>' +
+                    CONTACT.phone +
+                  '</a>' +
+                  '<a href="mailto:' + CONTACT.email + '" class="flex items-center gap-3 text-sm hover:text-[var(--c-cyan)] transition-colors">' +
+                    '<span class="w-10 h-10 flex items-center justify-center rounded-full glass-panel border-glow font-mono text-xs" aria-hidden="true">@</span>' +
+                    CONTACT.email +
+                  '</a>' +
+                  '<div class="flex items-center gap-3 text-sm text-[var(--c-text-dim)]">' +
+                    '<span class="w-10 h-10 flex items-center justify-center rounded-full glass-panel border-glow font-mono text-xs" aria-hidden="true">LOC</span>' +
+                    CONTACT.location +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<form id="contact-form" class="glass-panel border-glow rounded-2xl p-7 space-y-5 reveal-up" style="transition-delay:0.2s" novalidate>' +
+                '<div>' +
+                  '<label for="cf-name" class="chip block mb-2 text-[var(--c-text-dim)]">NAME</label>' +
+                  '<input id="cf-name" name="name" type="text" required ' +
+                    'class="w-full bg-transparent border border-white/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--c-cyan)] transition-colors" ' +
+                    'placeholder="Your name" />' +
+                '</div>' +
+                '<div>' +
+                  '<label for="cf-email" class="chip block mb-2 text-[var(--c-text-dim)]">EMAIL</label>' +
+                  '<input id="cf-email" name="email" type="email" required ' +
+                    'class="w-full bg-transparent border border-white/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--c-cyan)] transition-colors" ' +
+                    'placeholder="you@example.com" />' +
+                '</div>' +
+                '<div>' +
+                  '<label for="cf-message" class="chip block mb-2 text-[var(--c-text-dim)]">MESSAGE</label>' +
+                  '<textarea id="cf-message" name="message" rows="4" required ' +
+                    'class="w-full bg-transparent border border-white/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--c-cyan)] transition-colors resize-none" ' +
+                    'placeholder="Tell me a bit about it..."></textarea>' +
+                '</div>' +
+                '<button type="submit" class="btn-glow border-glow rounded-full px-6 py-3 text-sm font-display w-full">' +
+                  'Send Message' +
+                '</button>' +
+              '</form>' +
+            '</div>';
+        }
+
+        // Toast notification element, appended once, reused for all messages
+        var toast = document.createElement('div');
+        toast.id = 'toast-notification';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.className =
+          'fixed bottom-6 right-6 z-50 max-w-xs glass-panel border-glow rounded-xl px-5 py-4 ' +
+          'flex items-center gap-3 opacity-0 translate-y-6 pointer-events-none transition-all duration-500';
+        toast.innerHTML =
+          '<span class="text-[var(--c-cyan)] text-lg" aria-hidden="true">&#10003;</span>' +
+          '<span data-toast-text class="text-sm text-[var(--c-text)]"></span>';
+        document.body.appendChild(toast);
+
+        /* ================================================================
+           8. FOOTER
+        ================================================================ */
+        var footer = document.querySelector('footer');
+        if (footer) {
+          footer.innerHTML =
+            '<p>&copy; <span id="footer-year"></span> Sharvan Kumar Sharma — built with Three.js &amp; a lot of coffee.</p>';
+          var yearEl = document.getElementById('footer-year');
+          if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+        }
+
+        /* ================================================================
+           9. TYPING / GLITCH EFFECT
+        ================================================================ */
+        function initTypingEffect(target, words) {
+          if (!target || !words || !words.length) return;
+
+          if (prefersReducedMotion) {
+            target.textContent = words[0];
+            return;
+          }
+
+          var wordIndex = 0;
+          var charIndex = 0;
+          var deleting = false;
+          var typingSpeed = 85;
+          var deletingSpeed = 40;
+          var holdPause = 1500;
+
+          function tick() {
+            var current = words[wordIndex];
+
+            if (!deleting) {
+              charIndex++;
+              target.textContent = current.slice(0, charIndex);
+
+              if (charIndex === current.length) {
+                deleting = true;
+                setTimeout(tick, holdPause);
+                return;
+              }
+            } else {
+              charIndex--;
+              target.textContent = current.slice(0, charIndex);
+
+              if (charIndex === 0) {
+                deleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                target.classList.add('glitch-active');
+                setTimeout(function () {
+                  target.classList.remove('glitch-active');
+                }, 250);
+              }
+            }
+
+            setTimeout(tick, deleting ? deletingSpeed : typingSpeed);
+          }
+
+          tick();
+        }
+
+        /* ================================================================
+           10. MOBILE NAVIGATION
+        ================================================================ */
+        function initMobileMenu() {
+          var btn = document.getElementById('mobile-menu-btn');
+          var header = document.querySelector('header');
+          if (!btn || !header) return;
+
+          var overlay = document.createElement('div');
+          overlay.id = 'mobile-nav-overlay';
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.className =
+            'fixed inset-0 top-[72px] z-40 glass-panel flex flex-col items-center justify-center gap-8 ' +
+            'translate-x-full transition-transform duration-300 ease-in-out md:hidden';
+
+          var links = [
+            { href: '#about', label: 'About' },
+            { href: '#education', label: 'Education' },
+            { href: '#projects', label: 'Projects' },
+            { href: '#skills', label: 'Skills' },
+            { href: '#contact', label: 'Contact' }
+          ];
+
+          overlay.innerHTML = links.map(function (link) {
+            return '<a href="' + link.href + '" class="font-display text-2xl text-glow hover:text-[var(--c-cyan)] transition-colors">' + link.label + '</a>';
+          }).join('');
+
+          header.appendChild(overlay);
+
+          var isOpen = false;
+
+          function setOpen(open) {
+            isOpen = open;
+            btn.setAttribute('aria-expanded', String(open));
+            btn.textContent = open ? '\u2715' : '\u2630';
+            overlay.setAttribute('aria-hidden', String(!open));
+
+            if (open) {
+              overlay.classList.remove('translate-x-full');
+              overlay.classList.add('translate-x-0');
+              document.body.style.overflow = 'hidden';
+            } else {
+              overlay.classList.add('translate-x-full');
+              overlay.classList.remove('translate-x-0');
+              document.body.style.overflow = '';
+            }
+          }
+
+          btn.addEventListener('click', function () {
+            setOpen(!isOpen);
+          });
+
+          overlay.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', function () {
+              setOpen(false);
+            });
+          });
+
+          window.addEventListener('resize', function () {
+            if (window.innerWidth >= 768 && isOpen) {
+              setOpen(false);
+            }
+          }, { passive: true });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && isOpen) {
+              setOpen(false);
+              btn.focus();
+            }
+          });
+        }
+
+        /* ================================================================
+           11. SCROLL-REVEAL OBSERVER (fade/translate-up on entry)
+        ================================================================ */
+        function initRevealObserver() {
+          var items = document.querySelectorAll('.reveal-up');
+          if (!items.length || !('IntersectionObserver' in window)) {
+            items.forEach(function (item) { item.classList.add('is-visible'); });
+            return;
+          }
+
+          var observer = new IntersectionObserver(function (entries, obs) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+          items.forEach(function (item) { observer.observe(item); });
+        }
+
+        /* ================================================================
+           12. ACTIVE NAV-LINK OBSERVER
+        ================================================================ */
+        function initNavObserver() {
+          var sections = document.querySelectorAll('main section[id]');
+          var navLinks = document.querySelectorAll('header nav a[href^="#"]');
+          if (!sections.length || !navLinks.length || !('IntersectionObserver' in window)) return;
+
+          var linkMap = {};
+          navLinks.forEach(function (link) {
+            var id = link.getAttribute('href').slice(1);
+            linkMap[id] = link;
+          });
+
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              var link = linkMap[entry.target.id];
+              if (!link) return;
+
+              if (entry.isIntersecting) {
+                navLinks.forEach(function (l) { l.classList.remove('nav-link-active'); });
+                link.classList.add('nav-link-active');
+              }
+            });
+          }, { root: null, rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+
+          sections.forEach(function (section) { observer.observe(section); });
+        }
+
+        /* ================================================================
+           13. CONTACT FORM — simulated submission + neon toast
+        ================================================================ */
+        function initContactForm() {
+          var form = document.getElementById('contact-form');
+          if (!form || !toast) return;
+
+          var toastTimeout;
+          var textEl = toast.querySelector('[data-toast-text]');
+
+          function showToast(message, isError) {
+            clearTimeout(toastTimeout);
+            if (textEl) textEl.textContent = message;
+
+            toast.style.borderColor = isError ? 'rgba(255, 99, 99, 0.5)' : 'rgba(0, 242, 254, 0.5)';
+            toast.style.boxShadow = isError
+              ? '0 0 20px rgba(255, 99, 99, 0.25)'
+              : '0 0 20px rgba(0, 242, 254, 0.25)';
+
+            toast.classList.remove('opacity-0', 'translate-y-6', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            toastTimeout = setTimeout(function () {
+              toast.classList.add('opacity-0', 'translate-y-6', 'pointer-events-none');
+              toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 4000);
+          }
+
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var nameInput = document.getElementById('cf-name');
+            var emailInput = document.getElementById('cf-email');
+            var messageInput = document.getElementById('cf-message');
+
+            var isValid =
+              nameInput && nameInput.value.trim() &&
+              emailInput && emailInput.value.trim() &&
+              messageInput && messageInput.value.trim();
+
+            if (!isValid) {
+              showToast('Please fill in every field before sending.', true);
+              return;
+            }
+
+            // NOTE: no backend/email service is wired up — this is a
+            // front-end-only simulation of a successful submission.
+            var submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Sending...';
+            }
+
+            setTimeout(function () {
+              showToast('Message sent! Sharvan will get back to you shortly.', false);
+              form.reset();
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+              }
+            }, 700);
+          });
+        }
+
+        /* ================================================================
+           INIT
+        ================================================================ */
+        initMobileMenu();
+        initRevealObserver();
+        initNavObserver();
+        initContactForm();
+
+      });
+    })();
+  </script>
+
+</body>
+</html>
